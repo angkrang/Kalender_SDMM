@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalender Akademik — SD Muhammadiyah Mantaran</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FFF9EF;
+    --paper-line:#EDE3CE;
+    --ink:#20344A;
+    --ink-soft:#5A6B7D;
+    --sun:#F6B93B;
+    --sun-deep:#E09A1B;
+    --sky:#3E86C9;
+    --sky-deep:#2C5F92;
+    --coral:#E8573F;
+    --leaf:#3F9A6C;
+    --bubble:#EE6E9B;
+    --tangerine:#EF8B24;
+    --card:#FFFFFF;
+    --shadow: 0 4px 0 rgba(32,52,74,0.08);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Nunito',sans-serif;
+    background:
+      repeating-linear-gradient(transparent, transparent 27px, var(--paper-line) 28px),
+      var(--paper);
+    color:var(--ink);
+    padding:0 0 60px 0;
+    min-height:100vh;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 0;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    padding:22px 26px; background:var(--card); border-radius:24px;
+    box-shadow:var(--shadow); border:2px solid var(--ink);
+    position:relative; overflow:hidden;
+  }
+  .hero::after{
+    content:""; position:absolute; right:-40px; top:-40px; width:150px; height:150px;
+    background:radial-gradient(circle, var(--sun) 0%, var(--sun) 55%, transparent 58%);
+    opacity:0.9;
+  }
+  .monogram{
+    width:58px;height:58px;border-radius:50%;
+    background:var(--sky); border:3px solid var(--ink);
+    display:flex;align-items:center;justify-content:center; flex-shrink:0;
+    color:#fff; font-family:'Baloo 2'; font-weight:800; font-size:22px; z-index:1;
+  }
+  .hero-text{z-index:1;}
+  .eyebrow{
+    font-family:'Baloo 2'; font-weight:700; font-size:12px; letter-spacing:.14em;
+    text-transform:uppercase; color:var(--sky-deep); margin:0 0 4px;
+  }
+  h1{
+    font-family:'Baloo 2'; font-weight:800; font-size:clamp(26px,4.4vw,38px);
+    margin:0; line-height:1.05; color:var(--ink);
+  }
+  .hero-sub{
+    margin:6px 0 0; font-size:15px; color:var(--ink-soft); font-weight:600;
+  }
+  .tag{
+    display:inline-block; margin-top:10px; padding:5px 12px; border-radius:999px;
+    background:#EAF3FB; border:1.5px solid var(--sky); color:var(--sky-deep);
+    font-weight:800; font-size:12.5px; font-family:'Baloo 2';
+  }
+
+  /* ---------- TIMELINE RIBBON ---------- */
+  .timeline-card{
+    margin-top:20px; background:var(--card); border-radius:20px; border:2px solid var(--ink);
+    box-shadow:var(--shadow); padding:18px 20px 14px;
+  }
+  .timeline-title{
+    font-family:'Baloo 2'; font-weight:700; font-size:14px; color:var(--ink-soft);
+    margin:0 0 12px; letter-spacing:.03em;
+  }
+  .ribbon{ position:relative; display:flex; border-radius:12px; overflow:hidden; border:2px solid var(--ink);}
+  .ribbon-seg{
+    flex:1; text-align:center; padding:10px 2px; font-family:'Baloo 2'; font-weight:700;
+    font-size:12px; color:#fff; cursor:pointer; border-right:1.5px solid rgba(255,255,255,.35);
+    transition:filter .15s ease, transform .1s ease;
+  }
+  .ribbon-seg:last-child{border-right:none;}
+  .ribbon-seg.sem1{background:var(--sky);}
+  .ribbon-seg.sem2{background:var(--tangerine);}
+  .ribbon-seg:hover{filter:brightness(1.08);}
+  .ribbon-seg.active{outline:3px solid var(--ink); outline-offset:-3px; filter:brightness(1.1);}
+  .today-pin{
+    position:absolute; top:-12px; transform:translateX(-50%);
+    display:flex; flex-direction:column; align-items:center; pointer-events:none;
+  }
+  .today-pin .flag{
+    background:var(--coral); color:#fff; font-family:'Baloo 2'; font-weight:800; font-size:10.5px;
+    padding:2px 7px; border-radius:6px; border:2px solid var(--ink); white-space:nowrap;
+  }
+  .today-pin .stick{width:2px; height:14px; background:var(--ink); margin-top:1px;}
+
+  /* ---------- CONTROLS ---------- */
+  .controls{ margin-top:20px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .sem-toggle{ display:flex; gap:6px; background:var(--card); border:2px solid var(--ink); border-radius:999px; padding:4px; box-shadow:var(--shadow); }
+  .sem-toggle button{
+    border:none; background:transparent; font-family:'Baloo 2'; font-weight:700; font-size:13.5px;
+    padding:8px 16px; border-radius:999px; cursor:pointer; color:var(--ink-soft);
+  }
+  .sem-toggle button.active{background:var(--ink); color:#fff;}
+  .month-pills{ display:flex; flex-wrap:wrap; gap:8px; flex:1; }
+  .month-pill{
+    font-family:'Baloo 2'; font-weight:700; font-size:13px; padding:8px 14px;
+    border-radius:12px; border:2px solid var(--ink); background:#fff; cursor:pointer;
+    color:var(--ink); box-shadow:0 3px 0 rgba(32,52,74,0.15);
+  }
+  .month-pill.active{ background:var(--ink); color:#fff; }
+  .month-pill:active{ transform:translateY(2px); box-shadow:none; }
+
+  /* ---------- MAIN LAYOUT ---------- */
+  .main{ margin-top:20px; display:grid; grid-template-columns:1.15fr 0.85fr; gap:20px; align-items:start;}
+  @media (max-width:800px){ .main{grid-template-columns:1fr;} }
+
+  .cal-card, .list-card{
+    background:var(--card); border-radius:20px; border:2px solid var(--ink);
+    box-shadow:var(--shadow); padding:20px;
+  }
+  .cal-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:12px;}
+  .cal-head h2{ font-family:'Baloo 2'; font-size:22px; margin:0; color:var(--ink);}
+  .cal-head span{ font-size:12.5px; color:var(--ink-soft); font-weight:700;}
+
+  .grid7{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
+  .dow{ text-align:center; font-family:'Baloo 2'; font-size:12px; font-weight:700; color:var(--ink-soft); padding-bottom:4px;}
+  .day{
+    position:relative; aspect-ratio:1/0.82; border-radius:10px; display:flex; align-items:flex-start; justify-content:flex-end;
+    padding:5px 7px; font-weight:800; font-size:13px; cursor:default; border:1.5px solid transparent; color:var(--ink);
+    background:#F6F2E7;
+  }
+  .day.blank{ background:transparent; }
+  .day.today{ outline:2.5px dashed var(--ink); outline-offset:-2px; }
+  .day.dim{ opacity:0.28; filter:saturate(0.4); }
+  .day .dot{ position:absolute; bottom:5px; left:6px; width:6px; height:6px; border-radius:50%; background:var(--ink); opacity:.35;}
+  .day[data-c="red"]{ background:var(--coral); color:#fff; }
+  .day[data-c="yellow"]{ background:var(--sun); color:var(--ink); }
+  .day[data-c="pink"]{ background:var(--bubble); color:#fff; }
+  .day[data-c="green"]{ background:var(--leaf); color:#fff; }
+  .day[data-c="orange"]{ background:var(--tangerine); color:#fff; }
+  .day.clickable{ cursor:pointer; }
+  .day.clickable:hover{ transform:translateY(-1px); }
+
+  .legend{ margin-top:16px; display:flex; flex-wrap:wrap; gap:8px; }
+  .legend button{
+    display:flex; align-items:center; gap:6px; border:1.5px solid var(--ink); background:#fff;
+    border-radius:999px; padding:5px 10px 5px 6px; font-size:12px; font-weight:700; cursor:pointer;
+    font-family:'Nunito'; color:var(--ink); opacity:1; transition:opacity .15s;
+  }
+  .legend button.off{ opacity:0.35; }
+  .swatch{ width:14px; height:14px; border-radius:5px; border:1.5px solid var(--ink); flex-shrink:0;}
+
+  .list-card h2{ font-family:'Baloo 2'; font-size:22px; margin:0 0 4px;}
+  .list-sub{ font-size:12.5px; color:var(--ink-soft); font-weight:700; margin-bottom:14px;}
+  .events{ display:flex; flex-direction:column; gap:10px; max-height:640px; overflow-y:auto; padding-right:4px;}
+  .ev-card{
+    border-radius:12px; padding:10px 12px; background:#FBF8F0; border-left:6px solid var(--ink);
+    transition:box-shadow .15s, transform .15s;
+  }
+  .ev-card.flash{ box-shadow:0 0 0 3px var(--ink); transform:scale(1.015); }
+  .ev-date{ font-family:'Baloo 2'; font-weight:700; font-size:12.5px; color:var(--ink-soft); }
+  .ev-label{ font-weight:700; font-size:14.5px; margin-top:2px; }
+  .ev-empty{ font-size:14px; color:var(--ink-soft); padding:20px 4px; text-align:center; }
+
+  .footer{
+    margin-top:22px; background:var(--card); border:2px solid var(--ink); border-radius:20px;
+    box-shadow:var(--shadow); padding:18px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .footer .quote{ font-family:'Baloo 2'; font-style:italic; font-size:14px; color:var(--ink-soft); flex:1; min-width:220px;}
+  .footer .quote b{ color:var(--ink); font-style:normal; }
+  .socials{ display:flex; gap:8px; flex-wrap:wrap; }
+  .socials span{
+    font-size:11.5px; font-weight:800; font-family:'Baloo 2'; background:#EAF3FB; color:var(--sky-deep);
+    padding:5px 10px; border-radius:999px; border:1.5px solid var(--sky);
+  }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-thumb{ background:var(--paper-line); border-radius:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="monogram">SD</div>
+    <div class="hero-text">
+      <p class="eyebrow">Kalender Akademik</p>
+      <h1>SD Muhammadiyah Mantaran</h1>
+      <p class="hero-sub">Tahun Ajaran 2026 / 2027 — Sleman, Yogyakarta</p>
+      <span class="tag" id="todayTag">Memuat tanggal…</span>
+    </div>
+  </div>
+
+  <div class="timeline-card">
+    <p class="timeline-title">Garis waktu tahun ajaran — geser atau klik bulan</p>
+    <div class="ribbon" id="ribbon"></div>
+  </div>
+
+  <div class="controls">
+    <div class="sem-toggle" id="semToggle">
+      <button data-sem="1" class="active">Semester 1</button>
+      <button data-sem="2">Semester 2</button>
+    </div>
+    <div class="month-pills" id="monthPills"></div>
+  </div>
+
+  <div class="main">
+    <div class="cal-card">
+      <div class="cal-head">
+        <h2 id="calTitle">—</h2>
+        <span id="calSemLabel">—</span>
+      </div>
+      <div class="grid7" id="dowRow"></div>
+      <div class="grid7" id="calGrid" style="margin-top:6px;"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+
+    <div class="list-card">
+      <h2>Keterangan Kegiatan</h2>
+      <p class="list-sub" id="listSub">—</p>
+      <div class="events" id="eventsList"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p class="quote">Visi: <b>“Terwujudnya murid yang berakhlak mulia, unggul dalam prestasi, terampil, berkarakter, dan berwawasan lingkungan.”</b></p>
+    <div class="socials">
+      <span>@sdmuh_mantaran</span>
+      <span>SD Muhammadiyah Mantaran</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const EVENTS = [
+  {s:"2026-07-01", e:"2026-07-10", l:"Libur Akhir Tahun Ajaran 2025/2026", t:"red"},
+  {s:"2026-07-13", e:"2026-07-17", l:"MPLS (Masa Pengenalan Lingkungan Sekolah)", t:"yellow"},
+  {s:"2026-07-30", e:"2026-07-30", l:"Kamis Pon", t:"pink"},
+  {s:"2026-08-14", e:"2026-08-14", l:"Lomba Hari Proklamasi Kemerdekaan RI", t:"yellow"},
+  {s:"2026-08-17", e:"2026-08-17", l:"Libur Hari Proklamasi Kemerdekaan RI", t:"red"},
+  {s:"2026-08-25", e:"2026-08-25", l:"Libur Maulid Nabi Muhammad SAW", t:"red"},
+  {s:"2026-09-03", e:"2026-09-03", l:"Kamis Pon", t:"pink"},
+  {s:"2026-10-01", e:"2026-10-09", l:"Perkiraan PSTS (Penilaian Sumatif Tengah Semester)", t:"yellow"},
+  {s:"2026-10-08", e:"2026-10-08", l:"Kamis Pon", t:"pink"},
+  {s:"2026-10-29", e:"2026-10-29", l:"Perkiraan Outing Class", t:"yellow"},
+  {s:"2026-11-12", e:"2026-11-12", l:"Kamis Pon", t:"pink"},
+  {s:"2026-11-21", e:"2026-11-21", l:"Ujian Kenaikan Tingkat TS", t:"yellow"},
+  {s:"2026-11-25", e:"2026-11-25", l:"Hari Guru", t:"yellow"},
+  {s:"2026-12-01", e:"2026-12-09", l:"Perkiraan PSAS (Penilaian Sumatif Akhir Semester)", t:"yellow"},
+  {s:"2026-12-17", e:"2026-12-17", l:"Penerimaan Hasil Belajar Semester 1", t:"yellow"},
+  {s:"2026-12-21", e:"2026-12-31", l:"Libur Akhir Semester 1", t:"red"},
+
+  {s:"2027-01-01", e:"2027-01-01", l:"Libur Tahun Baru 2027", t:"red"},
+  {s:"2027-01-04", e:"2027-01-04", l:"Awal Masuk Sekolah", t:"yellow"},
+  {s:"2027-01-05", e:"2027-01-05", l:"Libur Isra Mi'raj Nabi Muhammad SAW", t:"red"},
+  {s:"2027-01-21", e:"2027-01-21", l:"Kamis Pon", t:"pink"},
+  {s:"2027-02-04", e:"2027-02-05", l:"Perkiraan Kemah HW (Hizbul Wathan)", t:"yellow"},
+  {s:"2027-02-06", e:"2027-02-06", l:"Libur Tahun Baru Imlek", t:"red"},
+  {s:"2027-02-08", e:"2027-02-10", l:"Libur Awal Ramadhan 1448 H", t:"green"},
+  {s:"2027-02-25", e:"2027-02-25", l:"Kamis Pon", t:"pink"},
+  {s:"2027-03-01", e:"2027-03-08", l:"Libur Akhir Ramadhan 1448 H", t:"green"},
+  {s:"2027-03-09", e:"2027-03-09", l:"Hari Raya Idul Fitri 1448 H", t:"red"},
+  {s:"2027-03-09", e:"2027-03-09", l:"Hari Raya Nyepi", t:"red"},
+  {s:"2027-03-10", e:"2027-03-16", l:"Libur Hari Raya Idul Fitri 1448 H", t:"green"},
+  {s:"2027-03-22", e:"2027-03-31", l:"Perkiraan PSTS", t:"yellow"},
+  {s:"2027-03-26", e:"2027-03-26", l:"Libur Wafat Isa Al Masih", t:"red"},
+  {s:"2027-04-01", e:"2027-04-01", l:"Kamis Pon", t:"pink"},
+  {s:"2027-04-19", e:"2027-04-22", l:"TKA SD/MI Gelombang 1", t:"yellow"},
+  {s:"2027-04-24", e:"2027-04-24", l:"Perkiraan Wisuda Iqro dan Tasmi'", t:"yellow"},
+  {s:"2027-04-26", e:"2027-04-29", l:"TKA SD/MI Gelombang 2", t:"yellow"},
+  {s:"2027-05-01", e:"2027-05-01", l:"Libur Hari Buruh Internasional", t:"red"},
+  {s:"2027-05-04", e:"2027-05-04", l:"TKAD SD/MI", t:"yellow"},
+  {s:"2027-05-06", e:"2027-05-06", l:"Libur Kenaikan Isa Al Masih", t:"red"},
+  {s:"2027-05-10", e:"2027-05-14", l:"Penilaian Sumatif Akhir Tahun Kelas 6 (Tentatif)", t:"yellow"},
+  {s:"2027-05-14", e:"2027-05-14", l:"Milad Muhammadiyah ke-118", t:"yellow"},
+  {s:"2027-05-15", e:"2027-05-15", l:"Libur Puasa Arafah", t:"green"},
+  {s:"2027-05-15", e:"2027-05-15", l:"Hari Jadi Kabupaten Sleman", t:"pink"},
+  {s:"2027-05-16", e:"2027-05-16", l:"Libur Idul Adha 1448 H", t:"red"},
+  {s:"2027-05-17", e:"2027-05-19", l:"Libur Hari Tasyrik 1448 H", t:"green"},
+  {s:"2027-05-20", e:"2027-05-20", l:"Libur Hari Raya Waisak", t:"red"},
+  {s:"2027-06-01", e:"2027-06-01", l:"Hari Lahir Pancasila", t:"red"},
+  {s:"2027-06-06", e:"2027-06-06", l:"Libur Tahun Baru Hijriyah 1449 H", t:"red"},
+  {s:"2027-06-07", e:"2027-06-07", l:"Kelulusan SD", t:"orange"},
+  {s:"2027-06-08", e:"2027-06-15", l:"Perkiraan PSAT (Penilaian Sumatif Akhir Tahun)", t:"yellow"},
+  {s:"2027-06-10", e:"2027-06-10", l:"Kamis Pon", t:"pink"},
+  {s:"2027-06-24", e:"2027-06-24", l:"Penerimaan Laporan Hasil Belajar Semester 2", t:"yellow"},
+  {s:"2027-06-28", e:"2027-06-30", l:"Libur Akhir Tahun Ajaran 2026/2027", t:"red"},
+];
+
+const TYPE_META = {
+  red:    {label:"Hari Minggu / Hari Libur", color:"#E8573F"},
+  yellow: {label:"Kegiatan / Agenda",         color:"#F6B93B"},
+  pink:   {label:"Kamis Pon",                 color:"#EE6E9B"},
+  green:  {label:"Libur Panjang",             color:"#3F9A6C"},
+  orange: {label:"Kelulusan SD",              color:"#EF8B24"},
+};
+const PRIORITY = ["red","green","orange","pink","yellow"];
+const DOW = ["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+const MONTH_NAMES = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+const MONTHS = [];
+for (let m=6;m<=11;m++) MONTHS.push({y:2026, m, sem:1});   // Jul-Des 2026 (m: 0-indexed, 6=Jul)
+for (let m=0;m<=5;m++)  MONTHS.push({y:2027, m, sem:2});   // Jan-Jun 2027
+
+const YEAR_START = new Date(2026,6,1);
+const YEAR_END   = new Date(2027,5,30);
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+
+/* ---------------- STATE ---------------- */
+let activeSem = 1;
+let activeMonthIdx = MONTHS.findIndex(mo => mo.y===TODAY.getFullYear() && mo.m===TODAY.getMonth());
+if (activeMonthIdx === -1) activeMonthIdx = 0; // fallback if outside range
+let activeFilters = new Set(Object.keys(TYPE_META));
+
+/* ---------------- HELPERS ---------------- */
+function iso(d){ return d.toISOString().slice(0,10); }
+function parse(s){ const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); }
+function sameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+function eventsOnDate(d){
+  return EVENTS.filter(ev => d >= parse(ev.s) && d <= parse(ev.e));
+}
+function colorForDate(d){
+  const matches = eventsOnDate(d).filter(ev => activeFilters.has(ev.t));
+  for (const p of PRIORITY){
+    if (matches.some(ev => ev.t===p)) return p;
+  }
+  if (activeFilters.has("red") && d.getDay()===0) return "red";
+  return null;
+}
+function fmtRange(s,e){
+  const ds = parse(s), de = parse(e);
+  if (s===e) return `${ds.getDate()} ${MONTH_NAMES[ds.getMonth()]}`;
+  if (ds.getMonth()===de.getMonth()) return `${ds.getDate()}–${de.getDate()} ${MONTH_NAMES[ds.getMonth()]}`;
+  return `${ds.getDate()} ${MONTH_NAMES[ds.getMonth()]} – ${de.getDate()} ${MONTH_NAMES[de.getMonth()]}`;
+}
+
+/* ---------------- RENDER: RIBBON ---------------- */
+function renderRibbon(){
+  const ribbon = document.getElementById("ribbon");
+  ribbon.innerHTML = "";
+  MONTHS.forEach((mo, idx) => {
+    const seg = document.createElement("div");
+    seg.className = "ribbon-seg " + (mo.sem===1 ? "sem1" : "sem2") + (idx===activeMonthIdx ? " active" : "");
+    seg.textContent = MONTH_NAMES[mo.m].slice(0,3) + " " + String(mo.y).slice(2);
+    seg.addEventListener("click", () => selectMonth(idx));
+    ribbon.appendChild(seg);
+  });
+  // today pin
+  if (TODAY >= YEAR_START && TODAY <= YEAR_END){
+    const totalDays = (YEAR_END - YEAR_START)/86400000;
+    const offsetDays = (TODAY - YEAR_START)/86400000;
+    const pct = Math.min(100, Math.max(0, (offsetDays/totalDays)*100));
+    const pin = document.createElement("div");
+    pin.className = "today-pin";
+    pin.style.left = pct + "%";
+    pin.innerHTML = `<span class="flag">Hari ini</span><span class="stick"></span>`;
+    ribbon.style.position = "relative";
+    ribbon.appendChild(pin);
+  }
+}
+
+/* ---------------- RENDER: MONTH PILLS ---------------- */
+function renderMonthPills(){
+  const wrap = document.getElementById("monthPills");
+  wrap.innerHTML = "";
+  MONTHS.forEach((mo, idx) => {
+    if (mo.sem !== activeSem) return;
+    const btn = document.createElement("button");
+    btn.className = "month-pill" + (idx===activeMonthIdx ? " active" : "");
+    btn.textContent = MONTH_NAMES[mo.m] + " " + mo.y;
+    btn.addEventListener("click", () => selectMonth(idx));
+    wrap.appendChild(btn);
+  });
+}
+
+/* ---------------- RENDER: LEGEND ---------------- */
+function renderLegend(){
+  const wrap = document.getElementById("legend");
+  wrap.innerHTML = "";
+  Object.entries(TYPE_META).forEach(([key, meta]) => {
+    const btn = document.createElement("button");
+    btn.className = activeFilters.has(key) ? "" : "off";
+    btn.innerHTML = `<span class="swatch" style="background:${meta.color}"></span>${meta.label}`;
+    btn.addEventListener("click", () => {
+      if (activeFilters.has(key)) activeFilters.delete(key); else activeFilters.add(key);
+      renderLegend(); renderCalendar(); renderEvents();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+/* ---------------- RENDER: CALENDAR GRID ---------------- */
+function renderDow(){
+  const row = document.getElementById("dowRow");
+  row.innerHTML = DOW.map(d => `<div class="dow">${d}</div>`).join("");
+}
+
+function renderCalendar(){
+  const mo = MONTHS[activeMonthIdx];
+  document.getElementById("calTitle").textContent = MONTH_NAMES[mo.m] + " " + mo.y;
+  document.getElementById("calSemLabel").textContent = "Semester " + mo.sem;
+
+  const grid = document.getElementById("calGrid");
+  grid.innerHTML = "";
+
+  const firstDay = new Date(mo.y, mo.m, 1);
+  const daysInMonth = new Date(mo.y, mo.m+1, 0).getDate();
+  const leading = firstDay.getDay(); // 0=Sun
+
+  for (let i=0;i<leading;i++){
+    const blank = document.createElement("div");
+    blank.className = "day blank";
+    grid.appendChild(blank);
+  }
+
+  for (let d=1; d<=daysInMonth; d++){
+    const date = new Date(mo.y, mo.m, d);
+    const cell = document.createElement("div");
+    cell.className = "day";
+    const c = colorForDate(date);
+    const evs = eventsOnDate(date);
+    if (c) cell.setAttribute("data-c", c);
+    if (evs.length && !evs.some(ev => activeFilters.has(ev.t)) ) cell.classList.add("dim");
+    if (sameDay(date, TODAY)) cell.classList.add("today");
+    cell.textContent = d;
+    if (evs.length){
+      cell.classList.add("clickable");
+      cell.addEventListener("click", () => flashEvents(evs));
+    }
+    grid.appendChild(cell);
+  }
+}
+
+/* ---------------- RENDER: EVENTS LIST ---------------- */
+function renderEvents(){
+  const mo = MONTHS[activeMonthIdx];
+  const monthStart = new Date(mo.y, mo.m, 1);
+  const monthEnd = new Date(mo.y, mo.m+1, 0);
+  const list = EVENTS
+    .filter(ev => activeFilters.has(ev.t))
+    .filter(ev => parse(ev.s) <= monthEnd && parse(ev.e) >= monthStart)
+    .sort((a,b) => a.s.localeCompare(b.s));
+
+  document.getElementById("listSub").textContent = MONTH_NAMES[mo.m] + " " + mo.y + " · " + list.length + " kegiatan";
+
+  const wrap = document.getElementById("eventsList");
+  wrap.innerHTML = "";
+  if (!list.length){
+    wrap.innerHTML = `<div class="ev-empty">Tidak ada kegiatan pada kategori yang dipilih.</div>`;
+    return;
+  }
+  list.forEach(ev => {
+    const card = document.createElement("div");
+    card.className = "ev-card";
+    card.style.borderLeftColor = TYPE_META[ev.t].color;
+    card.dataset.key = ev.s+ev.e+ev.l;
+    card.innerHTML = `<div class="ev-date">${fmtRange(ev.s, ev.e)}</div><div class="ev-label">${ev.l}</div>`;
+    wrap.appendChild(card);
+  });
+}
+
+function flashEvents(evs){
+  evs.forEach(ev => {
+    const key = ev.s+ev.e+ev.l;
+    const el = document.querySelector(`.ev-card[data-key="${CSS.escape(key)}"]`);
+    if (el){
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 900);
+    }
+  });
+}
+
+/* ---------------- CONTROLS ---------------- */
+function selectMonth(idx){
+  activeMonthIdx = idx;
+  activeSem = MONTHS[idx].sem;
+  document.querySelectorAll("#semToggle button").forEach(b => b.classList.toggle("active", Number(b.dataset.sem)===activeSem));
+  renderRibbon(); renderMonthPills(); renderCalendar(); renderEvents();
+}
+
+document.getElementById("semToggle").addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  activeSem = Number(btn.dataset.sem);
+  document.querySelectorAll("#semToggle button").forEach(b => b.classList.toggle("active", b===btn));
+  // jump to first month of that semester if current month isn't in it
+  if (MONTHS[activeMonthIdx].sem !== activeSem){
+    activeMonthIdx = MONTHS.findIndex(mo => mo.sem===activeSem);
+  }
+  renderRibbon(); renderMonthPills(); renderCalendar(); renderEvents();
+});
+
+/* ---------------- INIT ---------------- */
+function setTodayTag(){
+  const opts = {weekday:'long', day:'numeric', month:'long', year:'numeric'};
+  document.getElementById("todayTag").textContent = "Hari ini: " + TODAY.toLocaleDateString('id-ID', opts);
+}
+
+setTodayTag();
+activeSem = MONTHS[activeMonthIdx].sem;
+document.querySelectorAll("#semToggle button").forEach(b => b.classList.toggle("active", Number(b.dataset.sem)===activeSem));
+renderDow();
+renderRibbon();
+renderMonthPills();
+renderLegend();
+renderCalendar();
+renderEvents();
+</script>
+</body>
+</html>
